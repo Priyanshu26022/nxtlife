@@ -1,0 +1,95 @@
+{
+  "st_luminosity": {
+    "formula": "L*/L\u2609 = (R*/R\u2609)\u00b2 \u00d7 (T*/T\u2609)\u2074",
+    "inputs": [
+      "st_rad",
+      "st_teff"
+    ],
+    "computed_count": 6133,
+    "missing_count": 337,
+    "assumptions": "Blackbody radiation; solar units.",
+    "limitations": "Real stars not perfect blackbodies."
+  },
+  "incident_flux_calc": {
+    "formula": "S_eff = (L*/L\u2609) / (a/AU)\u00b2",
+    "inputs": [
+      "st_luminosity",
+      "pl_orbsmax"
+    ],
+    "computed_count": 5642,
+    "missing_count": 828,
+    "assumptions": "Circular orbit; inverse-square law.",
+    "limitations": "Ignores orbital eccentricity."
+  },
+  "pl_eqt_calc": {
+    "formula": "T_eq = T_eff \u00d7 sqrt(R*/(2a)) \u00d7 (1-A)^(1/4), A=0.3",
+    "inputs": [
+      "st_teff",
+      "st_rad",
+      "pl_orbsmax"
+    ],
+    "computed_count": 5642,
+    "missing_count": 828,
+    "assumptions": "Uniform heat redistribution; Bond albedo 0.3 (Earth-like).",
+    "limitations": "No greenhouse effect; uniform temperature assumption."
+  },
+  "planet_density": {
+    "formula": "\u03c1/\u03c1_earth = (M/M_earth) / (R/R_earth)\u00b3",
+    "inputs": [
+      "pl_rade",
+      "pl_bmasse"
+    ],
+    "computed_count": 6396,
+    "missing_count": 74,
+    "assumptions": "Spherical planet; Earth reference density.",
+    "limitations": "Ignores internal structure/composition."
+  },
+  "surface_gravity": {
+    "formula": "g/g_earth = (M/M_earth) / (R/R_earth)\u00b2",
+    "inputs": [
+      "pl_rade",
+      "pl_bmasse"
+    ],
+    "computed_count": 6396,
+    "missing_count": 74,
+    "assumptions": "Spherical planet; Earth reference gravity.",
+    "limitations": "Ignores rotation and oblateness."
+  },
+  "a_kepler": {
+    "formula": "a\u00b3 = P\u00b2 \u00d7 M* (P in years, a in AU, M* in solar masses)",
+    "inputs": [
+      "pl_orbper",
+      "st_mass"
+    ],
+    "computed_count": 6113,
+    "missing_count": 357,
+    "assumptions": "Planet mass negligible; circular orbit.",
+    "limitations": "Consistency check against archive pl_orbsmax only."
+  },
+  "hz_status": {
+    "formula": "Kopparapu et al. (2013) conservative HZ: [runaway greenhouse, maximum greenhouse]",
+    "inputs": [
+      "incident_flux_calc",
+      "st_teff"
+    ],
+    "computed_count": 5642,
+    "missing_count": 828,
+    "assumptions": "2600 K <= T_eff <= 7200 K; analytical fit.",
+    "limitations": "Does not account for atmospheric composition.",
+    "note": "Inside HZ != habitable; see project scope limitations."
+  },
+  "summary": {
+    "total_records": 6470,
+    "derived_features": [
+      "st_luminosity",
+      "incident_flux_calc",
+      "pl_eqt_calc",
+      "planet_density",
+      "surface_gravity",
+      "a_kepler",
+      "hz_status"
+    ],
+    "records_with_at_least_one_feature": 6470,
+    "records_with_all_features": 5523
+  }
+}

@@ -1,0 +1,10 @@
+# NxtLife - Pinned dependencies
+# Verified working versions from audit (2026-12-07)
+
+pandas==3.0.1
+numpy==2.3.3
+streamlit==1.66.1
+matplotlib==3.10.8
+requests==2.33.0
+scikit-learn==1.7.2
+scipy==1.16.3

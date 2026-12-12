@@ -1,0 +1,96 @@
+{
+  "feature_cols": [
+    "pl_rade",
+    "pl_bmasse",
+    "pl_orbper",
+    "pl_orbsmax",
+    "pl_orbeccen",
+    "pl_insol",
+    "pl_eqt",
+    "st_teff",
+    "st_rad",
+    "st_mass"
+  ],
+  "n_samples": 6470,
+  "n_features": 10,
+  "valid_rows": 6470,
+  "isolation_forest": {
+    "n_anomalies": 797,
+    "n_normal": 5673,
+    "contamination": "auto",
+    "n_estimators": 200,
+    "score_mean": 0.07969090130994781,
+    "score_std": 0.06633737098313092,
+    "score_min": -0.22125648613853321,
+    "score_max": 0.15427789231547312
+  },
+  "clustering": {
+    "best_k": 2,
+    "silhouette": 0.4945652812079065,
+    "inertia": 48907.82505839316,
+    "all_k_results": {
+      "2": {
+        "silhouette": 0.4945652812079065,
+        "inertia": 48907.82505839316
+      },
+      "3": {
+        "silhouette": 0.2561355079870928,
+        "inertia": 40940.3667046236
+      },
+      "4": {
+        "silhouette": 0.2708772788270997,
+        "inertia": 36989.242499800355
+      },
+      "5": {
+        "silhouette": 0.2700353371625353,
+        "inertia": 33275.05132964245
+      },
+      "6": {
+        "silhouette": 0.2866084735592824,
+        "inertia": 29680.793409661732
+      },
+      "7": {
+        "silhouette": 0.25763980654909024,
+        "inertia": 26470.728283592925
+      },
+      "8": {
+        "silhouette": 0.24671566545291046,
+        "inertia": 24185.558778171635
+      },
+      "9": {
+        "silhouette": 0.2483315940545342,
+        "inertia": 22615.18827962893
+      },
+      "10": {
+        "silhouette": 0.2652700578175671,
+        "inertia": 21216.16092206313
+      }
+    }
+  },
+  "scoring": {
+    "weights": {
+      "radius_earthlike": 0.2,
+      "mass_earthlike": 0.15,
+      "flux_hz": 0.2,
+      "temperature_temperate": 0.2,
+      "eccentricity_low": 0.1,
+      "star_temp_stable": 0.1,
+      "data_completeness": 0.05
+    },
+    "criteria": {
+      "radius_earthlike": "Planet radius 0.8\u20131.25 Earth radii (rocky-planet range)",
+      "mass_earthlike": "Planet mass 0.5\u20132.0 Earth masses (rocky-planet range)",
+      "flux_hz": "Incident flux 0.356\u20131.107 Earth flux (conservative HZ, Kopparapu 2013)",
+      "temperature_temperate": "Equilibrium temperature 180\u2013310 K (liquid-water-compatible range)",
+      "eccentricity_low": "Orbital eccentricity < 0.1 (circular orbit)",
+      "star_temp_stable": "Host star temperature 3700\u20136500 K (main-sequence stability)",
+      "data_completeness": "Fraction of key measurements available"
+    },
+    "score_range": [
+      0.0,
+      1.0
+    ],
+    "interpretation": "Higher score = more Earth-like characteristics for screening. NOT a probability of habitability or life.",
+    "n_scored": 6470
+  }
+}

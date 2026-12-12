@@ -1,0 +1,121 @@
+{
+  "pl_name": {
+    "missing_count": 0,
+    "missing_percentage": 0.0,
+    "strategy": "keep_all",
+    "action": "none"
+  },
+  "hostname": {
+    "missing_count": 0,
+    "missing_percentage": 0.0,
+    "strategy": "keep_all",
+    "action": "none"
+  },
+  "discoverymethod": {
+    "missing_count": 0,
+    "missing_percentage": 0.0,
+    "strategy": "keep_all",
+    "action": "none"
+  },
+  "disc_year": {
+    "missing_count": 0,
+    "missing_percentage": 0.0,
+    "strategy": "keep_all",
+    "action": "none"
+  },
+  "pl_bmassprov": {
+    "missing_count": 0,
+    "missing_percentage": 0.0,
+    "strategy": "keep_all",
+    "action": "none"
+  },
+  "pl_orbper": {
+    "missing_count": 356,
+    "missing_percentage": 5.5,
+    "strategy": "keep_with_flag",
+    "action": "flag added: pl_orbper_missing",
+    "flag_column": "pl_orbper_missing"
+  },
+  "pl_orbsmax": {
+    "missing_count": 498,
+    "missing_percentage": 7.7,
+    "strategy": "keep_with_flag",
+    "action": "flag added: pl_orbsmax_missing",
+    "flag_column": "pl_orbsmax_missing"
+  },
+  "pl_rade": {
+    "missing_count": 50,
+    "missing_percentage": 0.77,
+    "strategy": "keep_with_flag",
+    "action": "flag added: pl_rade_missing",
+    "flag_column": "pl_rade_missing"
+  },
+  "pl_bmasse": {
+    "missing_count": 31,
+    "missing_percentage": 0.48,
+    "strategy": "keep_with_flag",
+    "action": "flag added: pl_bmasse_missing",
+    "flag_column": "pl_bmasse_missing"
+  },
+  "pl_orbeccen": {
+    "missing_count": 1070,
+    "missing_percentage": 16.54,
+    "strategy": "keep_with_flag",
+    "action": "flag added: pl_orbeccen_missing",
+    "flag_column": "pl_orbeccen_missing"
+  },
+  "pl_insol": {
+    "missing_count": 596,
+    "missing_percentage": 9.21,
+    "strategy": "keep_with_flag",
+    "action": "flag added: pl_insol_missing",
+    "flag_column": "pl_insol_missing"
+  },
+  "pl_eqt": {
+    "missing_count": 540,
+    "missing_percentage": 8.35,
+    "strategy": "keep_with_flag",
+    "action": "flag added: pl_eqt_missing",
+    "flag_column": "pl_eqt_missing"
+  },
+  "st_teff": {
+    "missing_count": 309,
+    "missing_percentage": 4.78,
+    "strategy": "keep_with_flag",
+    "action": "flag added: st_teff_missing",
+    "flag_column": "st_teff_missing"
+  },
+  "st_rad": {
+    "missing_count": 334,
+    "missing_percentage": 5.16,
+    "strategy": "keep_with_flag",
+    "action": "flag added: st_rad_missing",
+    "flag_column": "st_rad_missing"
+  },
+  "st_mass": {
+    "missing_count": 9,
+    "missing_percentage": 0.14,
+    "strategy": "keep_with_flag",
+    "action": "flag added: st_mass_missing",
+    "flag_column": "st_mass_missing"
+  },
+  "sy_snum": {
+    "missing_count": 0,
+    "missing_percentage": 0.0,
+    "strategy": "keep_all",
+    "action": "none"
+  },
+  "sy_pnum": {
+    "missing_count": 0,
+    "missing_percentage": 0.0,
+    "strategy": "keep_all",
+    "action": "none"
+  },
+  "st_spectype": {
+    "missing_count": 4047,
+    "missing_percentage": 62.55,
+    "strategy": "keep_with_flag",
+    "action": "flag added: st_spectype_missing",
+    "flag_column": "st_spectype_missing"
+  }
+}
