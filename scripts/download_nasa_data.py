@@ -1,13 +1,17 @@
+"""Download NASA Exoplanet Archive PSCompPars table to CSV.
+
+Execution is guarded under ``if __name__ == "__main__":`` so importing
+this module does not trigger a network request.
+"""
+
 import requests
 import pandas as pd
 from io import StringIO
 from pathlib import Path
 
-# NASA Exoplanet Archive TAP endpoint
 URL = "https://exoplanetarchive.ipac.caltech.edu/TAP/sync"
 
-# Columns required for our project
-columns = [
+COLUMNS = [
     "pl_name",
     "hostname",
     "discoverymethod",
@@ -25,49 +29,53 @@ columns = [
     "st_rad",
     "st_mass",
     "sy_snum",
-    "sy_pnum"
+    "sy_pnum",
 ]
 
-query = f"""
-SELECT {','.join(columns)}
+QUERY = f"""
+SELECT {','.join(COLUMNS)}
 FROM pscomppars
 WHERE pl_name IS NOT NULL
 """
 
-params = {
-    "query": query,
-    "format": "csv"
+PARAMS = {
+    "query": QUERY,
+    "format": "csv",
 }
 
-print("Connecting to NASA Exoplanet Archive...")
 
-response = requests.get(
-    URL,
-    params=params,
-    timeout=120
-)
+def download_nasa_data(url=URL, params=PARAMS, timeout=120):
+    """Fetch PSCompPars table from NASA Exoplanet Archive.
 
-response.raise_for_status()
+    Returns:
+        pandas.DataFrame
+    """
+    response = requests.get(url, params=params, timeout=timeout)
+    response.raise_for_status()
+    return pd.read_csv(StringIO(response.text))
 
-df = pd.read_csv(StringIO(response.text))
 
-# Create data directory if necessary
-output_path = Path(__file__).resolve().parent.parent / "data"
-output_path.mkdir(parents=True, exist_ok=True)
+def save_dataset(df, path):
+    """Save DataFrame to CSV."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    df.to_csv(path, index=False)
 
-# Save dataset
-file_path = output_path / "exoplanets_nasa.csv"
 
-df.to_csv(file_path, index=False)
+if __name__ == "__main__":
+    print("Connecting to NASA Exoplanet Archive...")
+    df = download_nasa_data()
 
-print("\nDownload completed!")
+    output_path = Path(__file__).resolve().parent.parent / "data"
+    output_path.mkdir(parents=True, exist_ok=True)
 
-print("Dataset shape:", df.shape)
+    file_path = output_path / "exoplanets_nasa.csv"
+    save_dataset(df, file_path)
 
-print("\nColumns:")
-print(df.columns.tolist())
-
-print("\nMissing values:")
-print(df.isnull().sum())
-
-print("\nSaved to:", file_path)
+    print("\nDownload completed!")
+    print("Dataset shape:", df.shape)
+    print("\nColumns:")
+    print(df.columns.tolist())
+    print("\nMissing values:")
+    print(df.isnull().sum())
+    print("\nSaved to:", file_path)

@@ -284,3 +284,9 @@ The app will be available at `http://localhost:8501`.
 This is a research/exploration project. For questions, contributions, or issues, please refer to the GitHub repository (if applicable) or contact the project maintainer.
 
 **Important**: Do not use this tool for production habitability prediction, exoplanet characterization for mission planning, or any application requiring scientific-grade habitability assessment without proper astronomer review.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
+
+**Third-party data attribution:** The NASA Exoplanet Archive PSCompPars data used in this project is a public dataset provided by NASA and the Exoplanet Archive team. This project makes no claims of ownership over the NASA data or any third-party dataset. Please cite the NASA Exoplanet Archive when using this data in publications or presentations.

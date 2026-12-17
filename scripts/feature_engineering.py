@@ -199,19 +199,30 @@ def compute_hz_effective_flux(st_teff):
     return results
 
 
-# Vectorized version for pandas
+# Fully vectorized version using NumPy (replaces Python loop)
 def compute_hz_vectorized(st_teff_series):
     """Vectorized Kopparapu HZ flux limits for a Series of stellar temperatures.
 
     Returns DataFrame with columns for each HZ boundary.
     """
-    records = []
-    for teff in st_teff_series:
-        if pd.isna(teff):
-            records.append({k: np.nan for k in HZ_COEFFS})
-        else:
-            records.append(compute_hz_effective_flux(teff))
-    return pd.DataFrame(records, index=st_teff_series.index)
+    # Convert to numpy array for vectorized computation
+    st_teff = np.asarray(st_teff_series, dtype=float)
+    T = st_teff - 5700.0
+    
+    results = {}
+    for name, coeffs in HZ_COEFFS.items():
+        s = (
+            coeffs["S_sun"]
+            + coeffs["a"] * T
+            + coeffs["b"] * T ** 2
+            + coeffs["c"] * T ** 3
+            + coeffs["d"] * T ** 4
+        )
+        # Set NaN where input was NaN
+        s[np.isnan(st_teff)] = np.nan
+        results[name] = s
+    
+    return pd.DataFrame(results, index=st_teff_series.index)
 
 
 def compute_hz_inner_outer(incident_flux, st_teff):
@@ -228,18 +239,22 @@ def compute_hz_inner_outer(incident_flux, st_teff):
     inner_s = hz_df["runaway_greenhouse"]
     outer_s = hz_df["maximum_greenhouse"]
 
-    status = []
-    for flux, inner, outer in zip(incident_flux, inner_s, outer_s):
-        if pd.isna(flux) or pd.isna(inner) or pd.isna(outer):
-            status.append(np.nan)
-        elif flux > inner:
-            status.append("too_hot")
-        elif flux < outer:
-            status.append("too_cold")
-        else:
-            status.append("inside")
+    # Fully vectorized comparison using numpy
+    flux_arr = np.asarray(incident_flux, dtype=float)
+    inner_arr = np.asarray(inner_s, dtype=float)
+    outer_arr = np.asarray(outer_s, dtype=float)
 
-    return status, inner_s, outer_s
+    # Valid mask: all three values non-NaN
+    valid = ~np.isnan(flux_arr) & ~np.isnan(inner_arr) & ~np.isnan(outer_arr)
+
+    status = np.full(len(flux_arr), np.nan, dtype=object)
+    status[valid] = np.where(
+        flux_arr[valid] > inner_arr[valid],
+        "too_hot",
+        np.where(flux_arr[valid] < outer_arr[valid], "too_cold", "inside")
+    )
+
+    return status.tolist(), inner_s, outer_s
 
 
 # ---------------------------------------------------------------------------

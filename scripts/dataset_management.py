@@ -97,7 +97,7 @@ COLUMN_METADATA = {
     "pl_insol": {
         "type": "numeric",
         "unit": "Earth flux",
-        "valid_range": (0.0, None),
+        "valid_range": (1e-10, None),
         "missing_strategy": "keep_with_flag",
         "description": "Incident stellar flux",
     },

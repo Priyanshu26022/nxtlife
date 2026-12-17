@@ -225,6 +225,115 @@ def select_optimal_clusters(X, max_clusters=10, random_state=RANDOM_SEED):
 # ---------------------------------------------------------------------------
 # Explainable scoring/ranking
 # ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# Vectorized scoring helpers (equivalent to scalar versions, faster)
+# ---------------------------------------------------------------------------
+def _radius_score(s):
+    """Vectorized radius score: Earth-like range 0.8-1.25, tapering outside."""
+    s = pd.Series(s) if not isinstance(s, pd.Series) else s
+    score = np.full(len(s), np.nan)
+    valid = s.notna()
+    sv = s[valid]
+    inside = (sv >= 0.8) & (sv <= 1.25)
+    score[valid] = np.where(inside, 1.0, np.nan)
+    below = sv < 0.8
+    score[valid] = np.where(below, np.maximum(0.0, sv / 0.8), score[valid])
+    above = sv > 1.25
+    score[valid] = np.where(
+        above,
+        np.where(sv < 2.5, np.maximum(0.0, 2.0 - sv / 1.25), 0.0),
+        score[valid]
+    )
+    return pd.Series(score, index=s.index)
+
+
+def _mass_score(s):
+    """Vectorized mass score: Earth-like range 0.5-2.0, tapering outside."""
+    s = pd.Series(s) if not isinstance(s, pd.Series) else s
+    score = np.full(len(s), np.nan)
+    valid = s.notna()
+    sv = s[valid]
+    inside = (sv >= 0.5) & (sv <= 2.0)
+    score[valid] = np.where(inside, 1.0, np.nan)
+    below = sv < 0.5
+    score[valid] = np.where(below, np.maximum(0.0, sv / 0.5), score[valid])
+    above = sv > 2.0
+    score[valid] = np.where(
+        above,
+        np.where(sv < 4.0, np.maximum(0.0, 2.0 - sv / 2.0), 0.0),
+        score[valid]
+    )
+    return pd.Series(score, index=s.index)
+
+
+def _flux_score(s):
+    """Vectorized flux score: conservative HZ range 0.356-1.107, tapering outside."""
+    s = pd.Series(s) if not isinstance(s, pd.Series) else s
+    score = np.full(len(s), np.nan)
+    valid = s.notna()
+    sv = s[valid]
+    inside = (sv >= 0.356) & (sv <= 1.107)
+    score[valid] = np.where(inside, 1.0, np.nan)
+    below = sv < 0.356
+    score[valid] = np.where(below, np.maximum(0.0, sv / 0.356), score[valid])
+    above = sv > 1.107
+    score[valid] = np.where(
+        above,
+        np.where(sv < 2.2, np.maximum(0.0, 2.0 - sv / 1.107), 0.0),
+        score[valid]
+    )
+    return pd.Series(score, index=s.index)
+
+
+def _temp_score(s):
+    """Vectorized temp score: temperate range 180-310 K, tapering outside."""
+    s = pd.Series(s) if not isinstance(s, pd.Series) else s
+    score = np.full(len(s), np.nan)
+    valid = s.notna()
+    sv = s[valid]
+    inside = (sv >= 180) & (sv <= 310)
+    score[valid] = np.where(inside, 1.0, np.nan)
+    below = sv < 180
+    score[valid] = np.where(below, np.maximum(0.0, sv / 180.0), score[valid])
+    above = sv > 310
+    score[valid] = np.where(
+        above,
+        np.where(sv < 620, np.maximum(0.0, 2.0 - sv / 310.0), 0.0),
+        score[valid]
+    )
+    return pd.Series(score, index=s.index)
+
+
+def _ecc_score(s):
+    """Vectorized eccentricity score: < 0.1 gives 1.0, otherwise linear taper to 0."""
+    s = pd.Series(s) if not isinstance(s, pd.Series) else s
+    score = np.full(len(s), np.nan)
+    valid = s.notna()
+    sv = s[valid]
+    score[valid] = np.where(sv < 0.1, 1.0, np.maximum(0.0, 1.0 - sv))
+    return pd.Series(score, index=s.index)
+
+
+def _star_temp_score(s):
+    """Vectorized star temperature score: stable range 3700-6500 K, tapering outside."""
+    s = pd.Series(s) if not isinstance(s, pd.Series) else s
+    score = np.full(len(s), np.nan)
+    valid = s.notna()
+    sv = s[valid]
+    inside = (sv >= 3700) & (sv <= 6500)
+    score[valid] = np.where(inside, 1.0, np.nan)
+    below = sv < 3700
+    score[valid] = np.where(below, np.maximum(0.0, sv / 3700.0), score[valid])
+    above = sv > 6500
+    score[valid] = np.where(
+        above,
+        np.where(sv < 13000, np.maximum(0.0, 2.0 - sv / 6500.0), 0.0),
+        score[valid]
+    )
+    return pd.Series(score, index=s.index)
+
+
 def compute_explainable_score(df, weights=None):
     """Compute transparent, configurable habitability-related screening score.
 
@@ -269,31 +378,14 @@ def compute_explainable_score(df, weights=None):
     n = len(df)
 
     # --- Radius in Earth-like range (0.8–1.25) ---
-    def radius_score(r):
-        if pd.isna(r):
-            return np.nan
-        if 0.8 <= r <= 1.25:
-            return 1.0
-        # Taper off outside range
-        if r < 0.8:
-            return max(0.0, r / 0.8)
-        else:
-            return max(0.0, 2.0 - r / 1.25) if r < 2.5 else 0.0
-
-    df["score_radius"] = df["pl_rade"].apply(radius_score)
+    # Vectorized radius scoring (equivalent to per-element logic)
+    r = df["pl_rade"]
+    df["score_radius"] = _radius_score(r)
 
     # --- Mass in Earth-like range (0.5–2.0) ---
-    def mass_score(m):
-        if pd.isna(m):
-            return np.nan
-        if 0.5 <= m <= 2.0:
-            return 1.0
-        if m < 0.5:
-            return max(0.0, m / 0.5)
-        else:
-            return max(0.0, 2.0 - m / 2.0) if m < 4.0 else 0.0
-
-    df["score_mass"] = df["pl_bmasse"].apply(mass_score)
+    # Vectorized mass scoring
+    m = df["pl_bmasse"]
+    df["score_mass"] = _mass_score(m)
 
     # --- Incident flux in conservative HZ (0.356–1.107) ---
     def flux_score(f):
@@ -309,7 +401,7 @@ def compute_explainable_score(df, weights=None):
 
     # Prefer calculated incident flux, fall back to archive pl_insol
     flux_col = "incident_flux_calc" if "incident_flux_calc" in df.columns else "pl_insol"
-    df["score_flux"] = df[flux_col].apply(flux_score)
+    df["score_flux"] = _flux_score(df[flux_col])
 
     # --- Equilibrium temperature temperate (180–310 K) ---
     def temp_score(t):
@@ -324,14 +416,10 @@ def compute_explainable_score(df, weights=None):
 
     # Prefer calculated eq temp, fall back to archive pl_eqt
     teq_col = "pl_eqt_calc" if "pl_eqt_calc" in df.columns else "pl_eqt"
-    df["score_temp"] = df[teq_col].apply(temp_score)
+    df["score_temp"] = _temp_score(df[teq_col])
 
     # --- Low eccentricity (< 0.1) ---
-    df["score_ecc"] = df["pl_orbeccen"].apply(
-        lambda e: 1.0 if pd.notna(e) and e < 0.1 else (
-            max(0.0, 1.0 - e) if pd.notna(e) else np.nan
-        )
-    )
+    df["score_ecc"] = _ecc_score(df["pl_orbeccen"])
 
     # --- Stable host star temperature (3700–6500 K) ---
     def star_temp_score(t):
@@ -344,7 +432,7 @@ def compute_explainable_score(df, weights=None):
         else:
             return max(0.0, 2.0 - t / 6500.0) if t < 13000 else 0.0
 
-    df["score_star_temp"] = df["st_teff"].apply(star_temp_score)
+    df["score_star_temp"] = _star_temp_score(df["st_teff"])
 
     # --- Data completeness (fraction of key measurements available) ---
     key_cols = ["pl_rade", "pl_bmasse", "pl_orbper", "pl_orbsmax", "pl_orbeccen",

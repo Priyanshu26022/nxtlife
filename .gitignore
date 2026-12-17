@@ -62,3 +62,6 @@ tcb.log
 # Temporary files
 *.tmp
 *.temp
+# Video recording / replication tools
+.v2c/
+.video_agent/
